@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleep Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        input[type="time"],
+        input[type="number"],
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="time"]:focus,
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .inline-inputs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .inline-inputs input {
+            flex: 1;
+        }
+
+        .inline-inputs span {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .radio-option label {
+            cursor: pointer;
+        }
+
+        .conditional {
+            margin-top: 10px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .conditional.show {
+            display: block;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .scale-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scale-input input[type="range"] {
+            flex: 1;
+        }
+
+        .scale-value {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .history-section {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .history-title {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .entry {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .entry-date {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .entry-detail {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .no-entries {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌙 Sleep Tracker</h1>
+        <p class="subtitle">Track your sleep patterns for better rest</p>
+
+        <form id="sleepForm">
+            <div class="question">
+                <label class="question-label">What time did you go to bed last night?</label>
+                <input type="time" id="bedTime" required>
+            </div>
+
+            <div class="question">
+                <label class="question-label">What time did you try to fall asleep?</label>
+                <input type="time" id="sleepAttemptTime" required>
+            </div>
+
+            <div class="question">
+                <label class="question-label">What time did you wake up for the final time?</label>
+                <input type="time" id="wakeTime" required>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Total time asleep (estimate):</label>
+                <div class="inline-inputs">
+                    <input type="number" id="sleepHours" min="0" max="24" placeholder="Hours" required>
+                    <span>hours</span>
+                    <input type="number" id="sleepMinutes" min="0" max="59" placeholder="Minutes" required>
+                    <span>minutes</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">How many times did you wake during the night?</label>
+                <select id="nightWakings" required>
+                    <option value="">Select...</option>
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4+">4+</option>
+                </select>
+            </div>
+
+            <div class="question">
+                <label class="question-label">How long did it take to fall asleep? (minutes)</label>
+                <input type="number" id="fallAsleepTime" min="0" placeholder="Minutes" required>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Did you nap yesterday?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="napYes" name="nap" value="yes" required>
+                        <label for="napYes">Yes</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="napNo" name="nap" value="no">
+                        <label for="napNo">No</label>
+                    </div>
+                </div>
+                <div class="conditional" id="napDetails">
+                    <input type="text" placeholder="How long and when?" id="napDetailsInput">
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">How would you rate sleep quality?</label>
+                <div class="scale-input">
+                    <input type="range" id="sleepQuality" min="1" max="10" value="5" required>
+                    <span class="scale-value" id="sleepQualityValue">5</span>
+                </div>
+                <div class="scale-labels">
+                    <span>1 = Terrible</span>
+                    <span>10 = Excellent</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">How refreshed do you feel right now?</label>
+                <div class="scale-input">
+                    <input type="range" id="refreshed" min="1" max="10" value="5" required>
+                    <span class="scale-value" id="refreshedValue">5</span>
+                </div>
+                <div class="scale-labels">
+                    <span>1 = Exhausted</span>
+                    <span>10 = Fully Refreshed</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">How sleepy are you right now?</label>
+                <div class="scale-input">
+                    <input type="range" id="sleepiness" min="1" max="10" value="5" required>
+                    <span class="scale-value" id="sleepinessValue">5</span>
+                </div>
+                <div class="scale-labels">
+                    <span>1 = Wide Awake</span>
+                    <span>10 = Fighting to Stay Awake</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Did you consume caffeine after 3 PM?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="caffeineYes" name="caffeine" value="yes" required>
+                        <label for="caffeineYes">Yes</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="caffeineNo" name="caffeine" value="no">
+                        <label for="caffeineNo">No</label>
+                    </div>
+                </div>
+                <div class="conditional" id="caffeineDetails">
+                    <input type="text" placeholder="Type and amount" id="caffeineDetailsInput">
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Alcohol last 6 hours before bed?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="alcoholYes" name="alcohol" value="yes" required>
+                        <label for="alcoholYes">Yes</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="alcoholNo" name="alcohol" value="no">
+                        <label for="alcoholNo">No</label>
+                    </div>
+                </div>
+                <div class="conditional" id="alcoholDetails">
+                    <input type="text" placeholder="Type and amount" id="alcoholDetailsInput">
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Heavy meal within 2 hours before bed?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="mealYes" name="meal" value="yes" required>
+                        <label for="mealYes">Yes</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="mealNo" name="meal" value="no">
+                        <label for="mealNo">No</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Exercise today?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="exerciseYes" name="exercise" value="yes" required>
+                        <label for="exerciseYes">Yes</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="exerciseNo" name="exercise" value="no">
+                        <label for="exerciseNo">No</label>
+                    </div>
+                </div>
+                <div class="conditional" id="exerciseDetails">
+                    <input type="text" placeholder="What and time of day" id="exerciseDetailsInput">
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Screens (phone, tablet, TV) within 1 hour before bed?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="screensYes" name="screens" value="yes" required>
+                        <label for="screensYes">Yes</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="screensNo" name="screens" value="no">
+                        <label for="screensNo">No</label>
+                    </div>
+                </div>
+                <div class="conditional" id="screensDetails">
+                    <input type="number" placeholder="How many minutes?" id="screensDetailsInput" min="0">
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Room environment:</label>
+                <div style="margin-bottom: 10px;">
+                    <input type="text" id="temperature" placeholder="Bedroom temperature (°C/°F)" required>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <label style="font-size: 0.9em; color: #666;">Noise level (1-10):</label>
+                    <input type="number" id="noiseLevel" min="1" max="10" placeholder="1-10" required>
+                </div>
+                <div>
+                    <label style="font-size: 0.9em; color: #666;">Light level (1-10):</label>
+                    <input type="number" id="lightLevel" min="1" max="10" placeholder="1-10" required>
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Used sleep aids (melatonin, OTC, prescription) last night?</label>
+                <input type="text" id="sleepAids" placeholder="List and dose (or leave blank if none)">
+            </div>
+
+            <div class="question">
+                <label class="question-label">Any pain, itching, breathing difficulty, or bathroom trips that disrupted sleep?</label>
+                <textarea id="disruptions" placeholder="Brief note..."></textarea>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Stress or worry before bed?</label>
+                <div class="scale-input">
+                    <input type="range" id="stress" min="1" max="10" value="1" required>
+                    <span class="scale-value" id="stressValue">1</span>
+                </div>
+                <div class="scale-labels">
+                    <span>1 = None</span>
+                    <span>10 = Overwhelmed</span>
+                </div>
+                <div class="conditional" id="stressDetails">
+                    <textarea placeholder="Short note on cause..." id="stressDetailsInput"></textarea>
+                </div>
+            </div>
+
+            <div class="question">
+                <label class="question-label">Anything unusual last night (travel, late meeting, medication change, guests)?</label>
+                <textarea id="unusual" placeholder="Short note..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Save Sleep Entry</button>
+        </form>
+
+        <div class="history-section">
+            <h2 class="history-title">Sleep History</h2>
+            <div id="historyContainer">
+                <div class="no-entries">No sleep entries yet. Submit your first entry above!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Range slider value displays
+        const sliders = [
+            { slider: 'sleepQuality', display: 'sleepQualityValue' },
+            { slider: 'refreshed', display: 'refreshedValue' },
+            { slider: 'sleepiness', display: 'sleepinessValue' },
+            { slider: 'stress', display: 'stressValue' }
+        ];
+
+        sliders.forEach(s => {
+            const slider = document.getElementById(s.slider);
+            const display = document.getElementById(s.display);
+            slider.addEventListener('input', (e) => {
+                display.textContent = e.target.value;
+            });
+        });
+
+        // Conditional fields
+        const conditionalFields = [
+            { radio: 'nap', conditional: 'napDetails', showValue: 'yes' },
+            { radio: 'caffeine', conditional: 'caffeineDetails', showValue: 'yes' },
+            { radio: 'alcohol', conditional: 'alcoholDetails', showValue: 'yes' },
+            { radio: 'exercise', conditional: 'exerciseDetails', showValue: 'yes' },
+            { radio: 'screens', conditional: 'screensDetails', showValue: 'yes' }
+        ];
+
+        conditionalFields.forEach(field => {
+            const radios = document.getElementsByName(field.radio);
+            radios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const conditional = document.getElementById(field.conditional);
+                    if (e.target.value === field.showValue) {
+                        conditional.classList.add('show');
+                    } else {
+                        conditional.classList.remove('show');
+                    }
+                });
+            });
+        });
+
+        // Stress conditional
+        document.getElementById('stress').addEventListener('input', (e) => {
+            const stressDetails = document.getElementById('stressDetails');
+            if (parseInt(e.target.value) > 5) {
+                stressDetails.classList.add('show');
+            } else {
+                stressDetails.classList.remove('show');
+            }
+        });
+
+        // Load history
+        function loadHistory() {
+            const entries = JSON.parse(localStorage.getItem('sleepEntries') || '[]');
+            const container = document.getElementById('historyContainer');
+            
+            if (entries.length === 0) {
+                container.innerHTML = '<div class="no-entries">No sleep entries yet. Submit your first entry above!</div>';
+                return;
+            }
+
+            container.innerHTML = entries.map(entry => `
+                <div class="entry">
+                    <div class="entry-date">📅 ${entry.date}</div>
+                    <div class="entry-detail"><strong>Bed Time:</strong> ${entry.bedTime}</div>
+                    <div class="entry-detail"><strong>Wake Time:</strong> ${entry.wakeTime}</div>
+                    <div class="entry-detail"><strong>Total Sleep:</strong> ${entry.sleepHours}h ${entry.sleepMinutes}m</div>
+                    <div class="entry-detail"><strong>Sleep Quality:</strong> ${entry.sleepQuality}/10</div>
+                    <div class="entry-detail"><strong>Feeling Refreshed:</strong> ${entry.refreshed}/10</div>
+                    <div class="entry-detail"><strong>Sleepiness:</strong> ${entry.sleepiness}/10</div>
+                    ${entry.unusual ? `<div class="entry-detail"><strong>Notes:</strong> ${entry.unusual}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Form submission
+        document.getElementById('sleepForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const entry = {
+                date: new Date().toLocaleString(),
+                bedTime: document.getElementById('bedTime').value,
+                sleepAttemptTime: document.getElementById('sleepAttemptTime').value,
+                wakeTime: document.getElementById('wakeTime').value,
+                sleepHours: document.getElementById('sleepHours').value,
+                sleepMinutes: document.getElementById('sleepMinutes').value,
+                nightWakings: document.getElementById('nightWakings').value,
+                fallAsleepTime: document.getElementById('fallAsleepTime').value,
+                nap: document.querySelector('input[name="nap"]:checked').value,
+                napDetails: document.getElementById('napDetailsInput').value,
+                sleepQuality: document.getElementById('sleepQuality').value,
+                refreshed: document.getElementById('refreshed').value,
+                sleepiness: document.getElementById('sleepiness').value,
+                caffeine: document.querySelector('input[name="caffeine"]:checked').value,
+                caffeineDetails: document.getElementById('caffeineDetailsInput').value,
+                alcohol: document.querySelector('input[name="alcohol"]:checked').value,
+                alcoholDetails: document.getElementById('alcoholDetailsInput').value,
+                meal: document.querySelector('input[name="meal"]:checked').value,
+                exercise: document.querySelector('input[name="exercise"]:checked').value,
+                exerciseDetails: document.getElementById('exerciseDetailsInput').value,
+                screens: document.querySelector('input[name="screens"]:checked').value,
+                screensDetails: document.getElementById('screensDetailsInput').value,
+                temperature: document.getElementById('temperature').value,
+                noiseLevel: document.getElementById('noiseLevel').value,
+                lightLevel: document.getElementById('lightLevel').value,
+                sleepAids: document.getElementById('sleepAids').value,
+                disruptions: document.getElementById('disruptions').value,
+                stress: document.getElementById('stress').value,
+                stressDetails: document.getElementById('stressDetailsInput').value,
+                unusual: document.getElementById('unusual').value
+            };
+
+            const entries = JSON.parse(localStorage.getItem('sleepEntries') || '[]');
+            entries.unshift(entry);
+            localStorage.setItem('sleepEntries', JSON.stringify(entries));
+
+            alert('Sleep entry saved successfully! 🌙');
+            document.getElementById('sleepForm').reset();
+            
+            // Reset sliders
+            sliders.forEach(s => {
+                document.getElementById(s.display).textContent = '5';
+            });
+            document.getElementById('stressValue').textContent = '1';
+            document.getElementById('stress').value = '1';
+
+            // Hide conditionals
+            document.querySelectorAll('.conditional').forEach(el => el.classList.remove('show'));
+
+            loadHistory();
+        });
+
+        // Load history on page load
+        loadHistory();
+    </script>
+</body>
+</html>
